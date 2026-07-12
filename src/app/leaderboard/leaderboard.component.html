@@ -1,0 +1,122 @@
+<header class="site-header">
+  <div class="brand">
+    <span class="brand__moveit">MOVE<span class="brand__accent">IT</span></span>
+    <span class="brand__divider" aria-hidden="true"></span>
+    <div class="brand__kms">
+      <span class="brand__kms-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="3.2" fill="currentColor" />
+          <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <line x1="12" y1="1.5" x2="12" y2="5.2" />
+            <line x1="12" y1="18.8" x2="12" y2="22.5" />
+            <line x1="1.5" y1="12" x2="5.2" y2="12" />
+            <line x1="18.8" y1="12" x2="22.5" y2="12" />
+            <line x1="4.4" y1="4.4" x2="6.9" y2="6.9" />
+            <line x1="17.1" y1="17.1" x2="19.6" y2="19.6" />
+            <line x1="4.4" y1="19.6" x2="6.9" y2="17.1" />
+            <line x1="17.1" y1="6.9" x2="19.6" y2="4.4" />
+          </g>
+        </svg>
+      </span>
+      <span class="brand__kms-text">
+        <strong>KMS</strong>
+        <small>TECHNOLOGY</small>
+      </span>
+    </div>
+  </div>
+
+  <nav class="site-nav" aria-label="Main">
+    <a href="javascript:void(0)" class="nav-link">Home</a>
+    <a href="javascript:void(0)" class="nav-link">Rules &amp; Prizes</a>
+    <a href="javascript:void(0)" class="nav-link nav-link--active">Leaderboard</a>
+  </nav>
+</header>
+
+<main class="page">
+  <div class="page__title">
+    <h1><span aria-hidden="true">🏆</span> Leaderboard — MOVEIT 2026</h1>
+    <p class="page__subtitle">Live standings by prize category.</p>
+  </div>
+
+  <div class="category-bar">
+    <label class="category-select">
+      <span class="category-select__icon" aria-hidden="true">{{ selectedCategory.icon }}</span>
+      <select [(ngModel)]="selectedCategoryId" aria-label="Prize category">
+        @for (category of categories; track category.id) {
+          <option [value]="category.id">{{ category.label }}</option>
+        }
+      </select>
+      <span class="category-select__chevron" aria-hidden="true">▾</span>
+    </label>
+  </div>
+
+  <p class="category-meta">
+    {{ selectedCategory.description }}<br />
+    <em>Last updated: {{ lastUpdated }}</em>
+  </p>
+
+  <section class="podium" aria-label="Top three athletes">
+    @for (athlete of podium; track athlete.name) {
+      <article class="podium-card" [class]="'podium-card--' + medalTierForRank(athlete.rank)">
+        <div class="podium-card__medal">
+          <span class="podium-card__medal-emoji" aria-hidden="true">{{ medalEmoji(medalTierForRank(athlete.rank)) }}</span>
+          <span class="podium-card__rank">{{ athlete.rank }}</span>
+        </div>
+        <h3 class="podium-card__name">{{ athlete.name }}</h3>
+        @if (athlete.company) {
+          <p class="podium-card__company">{{ athlete.company }}</p>
+        }
+        <p class="podium-card__points">{{ athlete.points }}</p>
+        <p class="podium-card__points-label">points</p>
+      </article>
+    }
+  </section>
+
+  <label class="search-bar">
+    <span class="search-bar__icon" aria-hidden="true">🔍</span>
+    <input
+      type="text"
+      placeholder="Search by name..."
+      [(ngModel)]="searchTerm"
+      aria-label="Search by name"
+    />
+  </label>
+
+  <section class="table-wrap">
+    <table class="leaderboard-table">
+      <thead>
+        <tr>
+          <th class="col-rank">Rank</th>
+          <th class="col-athlete">Athlete</th>
+          <th class="col-company">Company / School</th>
+          <th class="col-points">Points</th>
+          <th class="col-streak">Streak</th>
+          <th class="col-activities">Activities</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (athlete of filteredAthletes; track athlete.name) {
+          <tr>
+            <td class="col-rank">
+              <span class="rank-badge" [class]="'rank-badge--' + medalTierForRank(athlete.rank)">{{ athlete.rank }}</span>
+            </td>
+            <td class="col-athlete">
+              <a href="javascript:void(0)" class="athlete-name">{{ athlete.name }}</a>
+              @if (athlete.pinned) {
+                <span class="pin" aria-hidden="true">📍</span>
+              }
+            </td>
+            <td class="col-company">{{ athlete.company }}</td>
+            <td class="col-points">{{ athlete.points }}</td>
+            <td class="col-streak"><span aria-hidden="true">🔥</span> {{ athlete.streak }}</td>
+            <td class="col-activities">{{ athlete.activities }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="empty-row">No athletes match "{{ searchTerm }}".</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+</main>
