@@ -1,84 +1,67 @@
-<header class="site-header">
+<header class="site-header site-header--banner">
   <div class="brand">
-    <span class="brand__moveit">MOVE<span class="brand__accent">IT</span></span>
-    <span class="brand__divider" aria-hidden="true"></span>
-    <div class="brand__kms">
-      <span class="brand__kms-badge" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="12" cy="12" r="3.2" fill="currentColor" />
-          <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-            <line x1="12" y1="1.5" x2="12" y2="5.2" />
-            <line x1="12" y1="18.8" x2="12" y2="22.5" />
-            <line x1="1.5" y1="12" x2="5.2" y2="12" />
-            <line x1="18.8" y1="12" x2="22.5" y2="12" />
-            <line x1="4.4" y1="4.4" x2="6.9" y2="6.9" />
-            <line x1="17.1" y1="17.1" x2="19.6" y2="19.6" />
-            <line x1="4.4" y1="19.6" x2="6.9" y2="17.1" />
-            <line x1="17.1" y1="6.9" x2="19.6" y2="4.4" />
-          </g>
-        </svg>
-      </span>
-      <span class="brand__kms-text">
-        <strong>KMS</strong>
-        <small>TECHNOLOGY</small>
-      </span>
+    <div class="page__title">
+    <h1 style="color: whitesmoke;"><span aria-hidden="true"></span> CAN THO ENTIXIE ULTIMATE</h1>
     </div>
+    <span class="brand__divider" aria-hidden="true"></span>
   </div>
-
-  <nav class="site-nav" aria-label="Main">
-    <a href="javascript:void(0)" class="nav-link">Home</a>
-    <a href="javascript:void(0)" class="nav-link">Rules &amp; Prizes</a>
-    <a href="javascript:void(0)" class="nav-link nav-link--active">Leaderboard</a>
-  </nav>
 </header>
 
 <main class="page">
-  <div class="page__title">
-    <h1><span aria-hidden="true">🏆</span> Leaderboard — MOVEIT 2026</h1>
-    <p class="page__subtitle">Live standings by prize category.</p>
-  </div>
-
-  <div class="category-bar">
-    <label class="category-select">
-      <span class="category-select__icon" aria-hidden="true">{{ selectedCategory.icon }}</span>
-      <select [(ngModel)]="selectedCategoryId" aria-label="Prize category">
-        @for (category of categories; track category.id) {
-          <option [value]="category.id">{{ category.label }}</option>
-        }
-      </select>
-      <span class="category-select__chevron" aria-hidden="true">▾</span>
-    </label>
-  </div>
-
   <p class="category-meta">
-    {{ selectedCategory.description }}<br />
     <em>Last updated: {{ lastUpdated }}</em>
   </p>
 
-  <section class="podium" aria-label="Top three athletes">
-    @for (athlete of podium; track athlete.name) {
-      <article class="podium-card" [class]="'podium-card--' + medalTierForRank(athlete.rank)">
-        <div class="podium-card__medal">
-          <span class="podium-card__medal-emoji" aria-hidden="true">{{ medalEmoji(medalTierForRank(athlete.rank)) }}</span>
-          <span class="podium-card__rank">{{ athlete.rank }}</span>
-        </div>
-        <h3 class="podium-card__name">{{ athlete.name }}</h3>
-        @if (athlete.company) {
-          <p class="podium-card__company">{{ athlete.company }}</p>
+  <section class="podium-group" aria-label="Top distance by gender">
+    <div>
+      <h2 class="podium-group__title">Top 3 Men</h2>
+      <section class="podium" aria-label="Top three men">
+        @for (slot of topMenSlots; track slot.rank) {
+          <article class="podium-card" [class]="'podium-card--' + slot.medalClass">
+            <p class="podium-card__medal-header">{{ slot.medalLabel }}</p>
+            @if (slot.user) {
+              <h3 class="podium-card__name">{{ slot.user.athletename }}</h3>
+              <p class="podium-card__points">{{ slot.user.totalDistance | number: '1.2-2' }}</p>
+              <p class="podium-card__points-label">km total</p>
+            } @else {
+              <h3 class="podium-card__name podium-card__name--placeholder">""</h3>
+              <p class="podium-card__points">0.00</p>
+              <p class="podium-card__points-label">km total</p>
+            }
+          </article>
         }
-        <p class="podium-card__points">{{ athlete.points }}</p>
-        <p class="podium-card__points-label">points</p>
-      </article>
-    }
+      </section>
+    </div>
+
+    <div>
+      <h2 class="podium-group__title">Top 3 Women</h2>
+      <section class="podium" aria-label="Top three women">
+        @for (slot of topWomenSlots; track slot.rank) {
+          <article class="podium-card" [class]="'podium-card--' + slot.medalClass">
+            <p class="podium-card__medal-header">{{ slot.medalLabel }}</p>
+            @if (slot.user) {
+              <h3 class="podium-card__name">{{ slot.user.athletename }}</h3>
+              <p class="podium-card__points">{{ slot.user.totalDistance | number: '1.2-2' }}</p>
+              <p class="podium-card__points-label">km total</p>
+            } @else {
+              <h3 class="podium-card__name podium-card__name--placeholder">""</h3>
+              <p class="podium-card__points">0.00</p>
+              <p class="podium-card__points-label">km total</p>
+            }
+          </article>
+        }
+      </section>
+    </div>
   </section>
 
   <label class="search-bar">
     <span class="search-bar__icon" aria-hidden="true">🔍</span>
     <input
       type="text"
-      placeholder="Search by name..."
-      [(ngModel)]="searchTerm"
-      aria-label="Search by name"
+      placeholder="Search by athlete, activity, user, or type..."
+      [ngModel]="searchTerm"
+      (ngModelChange)="onSearchTermChange($event)"
+      aria-label="Search activities"
     />
   </label>
 
@@ -86,37 +69,85 @@
     <table class="leaderboard-table">
       <thead>
         <tr>
-          <th class="col-rank">Rank</th>
+          <th class="col-rank">Date</th>
           <th class="col-athlete">Athlete</th>
-          <th class="col-company">Company / School</th>
-          <th class="col-points">Points</th>
-          <th class="col-streak">Streak</th>
-          <th class="col-activities">Activities</th>
+          <th class="col-activities">Time</th>
+          <th class="col-activities">Pace</th>
+          <th class="col-streak">Distance</th>
+          <th class="col-company">Activity</th>
+          <th class="col-points">Type</th>
         </tr>
       </thead>
       <tbody>
-        @for (athlete of filteredAthletes; track athlete.name) {
+        @if (isLoadingActivities) {
           <tr>
-            <td class="col-rank">
-              <span class="rank-badge" [class]="'rank-badge--' + medalTierForRank(athlete.rank)">{{ athlete.rank }}</span>
-            </td>
-            <td class="col-athlete">
-              <a href="javascript:void(0)" class="athlete-name">{{ athlete.name }}</a>
-              @if (athlete.pinned) {
-                <span class="pin" aria-hidden="true">📍</span>
-              }
-            </td>
-            <td class="col-company">{{ athlete.company }}</td>
-            <td class="col-points">{{ athlete.points }}</td>
-            <td class="col-streak"><span aria-hidden="true">🔥</span> {{ athlete.streak }}</td>
-            <td class="col-activities">{{ athlete.activities }}</td>
+            <td colspan="8" class="empty-row">Loading activities...</td>
           </tr>
-        } @empty {
+        } @else if (activitiesError) {
           <tr>
-            <td colspan="6" class="empty-row">No athletes match "{{ searchTerm }}".</td>
+            <td colspan="8" class="empty-row">{{ activitiesError }}</td>
           </tr>
+        } @else if (!showingSearchResults && !selectedDay) {
+          <tr>
+            <td colspan="8" class="empty-row">No activity days available.</td>
+          </tr>
+        } @else {
+          @for (activity of visibleActivities; track activity.id) {
+            <tr>
+              <td class="col-rank">{{ activity.date | date: 'M/d/yyyy' }}</td>
+              <td class="col-athlete">{{ activity.athletename }}</td>
+              <td class="col-activities">{{ formatActivityTime(activity.time) }}</td>
+              <td class="col-activities">{{ activity.pace }}/km</td>
+              <td class="col-streak">{{ activity.distance | number: '1.2-2' }} km</td>
+              <td class="col-company">{{ activity.name }}</td>
+              <td class="col-points">{{ activity.activitytype }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8" class="empty-row">
+                @if (showingSearchResults) {
+                  No activities match "{{ searchTerm }}".
+                } @else {
+                  No activities match "{{ searchTerm }}" on this day.
+                }
+              </td>
+            </tr>
+          }
         }
       </tbody>
     </table>
   </section>
+
+  <div class="pagination-bar" aria-label="Day pages" [class.pagination-bar--hidden]="!showPagination">
+    <button
+      type="button"
+      class="pagination-bar__nav"
+      (click)="goToNextDay()"
+      [disabled]="!canGoToNextDay"
+      aria-label="Previous page"
+    >
+      ‹
+    </button>
+
+    @for (pageNumber of pageNumbers; track pageNumber) {
+      <button
+        type="button"
+        class="pagination-bar__page"
+        [class.pagination-bar__page--active]="pageNumber - 1 === selectedPageIndex"
+        (click)="goToPage(pageNumber)"
+      >
+        {{ pageNumber }}
+      </button>
+    }
+
+    <button
+      type="button"
+      class="pagination-bar__nav"
+      (click)="goToPreviousDay()"
+      [disabled]="!canGoToPreviousDay"
+      aria-label="Next page"
+    >
+      ›
+    </button>
+  </div>
 </main>
